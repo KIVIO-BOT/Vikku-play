@@ -30,12 +30,9 @@ jobs:
           java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          cmdline-tools-version: 15859902
-          packages: platform-tools
+        uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
@@ -47,6 +44,23 @@ jobs:
 
       - name: Build web app
         run: npm run build
+
+      - name: Fix Capacitor config
+        run: |
+          if [ -f capacitor.config.ts ]; then
+            mv capacitor.config.ts capacitor.config.ts.disabled
+          fi
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.vikkuplay.app",
+            "appName": "VikkuPlay",
+            "webDir": "dist",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
 
       - name: Create Android project
         run: npx cap add android
